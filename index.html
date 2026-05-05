@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapyCare Deluxe</title>
+    <style>
+        :root {
+            --primary: #6d4c41;
+            --secondary: #8d6e63;
+            --bg: #c8e6c9;
+        }
+
+        body {
+            margin: 0; background: var(--bg);
+            font-family: 'Arial', sans-serif;
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+        }
+
+        #game-screen {
+            background: white; border-radius: 30px; padding: 20px;
+            width: 350px; text-align: center; box-shadow: 0 15px 0 #81c784;
+        }
+
+        /* Barras de Status */
+        .bar-container { width: 100%; background: #eee; border-radius: 10px; margin: 5px 0; overflow: hidden; height: 12px; }
+        .bar-fill { height: 100%; width: 100%; transition: width 0.3s, background 0.3s; }
+        
+        /* Personagem e Animações */
+        #capy-container { font-size: 100px; margin: 40px 0; position: relative; display: inline-block; }
+        
+        .float { animation: float 3s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .eating { animation: eat 0.3s ease-in-out 3; }
+        @keyframes eat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1); }
+        }
+
+        .bathing { animation: splash 0.5s infinite; }
+        @keyframes splash {
+            0% { transform: translate(0, 0) rotate(0); }
+            25% { transform: translate(-5px, 5px) rotate(-5deg); }
+            75% { transform: translate(5px, 5px) rotate(5deg); }
+        }
+
+        /* Botões */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { 
+            border: none; padding: 12px; border-radius: 12px; 
+            background: var(--primary); color: white; cursor: pointer; font-weight: bold;
+        }
+        button:hover { background: var(--secondary); }
+    </style>
+</head>
+<body>
+
+<div id="game-screen">
+    <h2 style="color: var(--primary)">CapyCare 🌿</h2>
+    
+    <div>
+        Fome <div class="bar-container"><div id="fome-bar" class="bar-fill" style="background: #fb8c00;"></div></div>
+        Higiene <div class="bar-container"><div id="limpo-bar" class="bar-fill" style="background: #039be5;"></div></div>
+        Energia <div class="bar-container"><div id="sono-bar" class="bar-fill" style="background: #fdd835;"></div></div>
+    </div>
+
+    <div id="capy-container" class="float">🦫</div>
+
+    <div class="grid">
+        <button onclick="action('comer')">🍎 Alimentar</button>
+        <button onclick="action('banho')">🧼 Dar Banho</button>
+        <button onclick="action('dormir')">💤 Dormir</button>
+        <button onclick="action('brincar')">🎾 Brincar</button>
+    </div>
+</div>
+
+<script>
+    let stats = { fome: 100, limpo: 100, sono: 100 };
+    const capy = document.getElementById('capy-container');
+
+    function updateUI() {
+        for (let s in stats) {
+            document.getElementById(`${s}-bar`).style.width = stats[s] + "%";
+        }
+        if (stats.fome < 30) capy.innerText = "😵‍💫";
+        else if (stats.sono < 30) capy.innerText = "🥱";
+        else capy.innerText = "🦫";
+    }
+
+    function action(tipo) {
+        capy.classList.remove('float', 'eating', 'bathing');
+        void capy.offsetWidth; // "Reset" da animação
+
+        if (tipo === 'comer') {
+            stats.fome = Math.min(stats.fome + 20, 100);
+            capy.classList.add('eating');
+        } else if (tipo === 'banho') {
+            stats.limpo = Math.min(stats.limpo + 30, 100);
+            capy.innerText = "🧼";
+            capy.classList.add('bathing');
+        } else if (tipo === 'dormir') {
+            stats.sono = 100;
+            capy.innerText = "😴";
+        }
+
+        setTimeout(() => {
+            capy.classList.remove('eating', 'bathing');
+            capy.classList.add('float');
+            updateUI();
+        }, 1500);
+    }
+
+    // Degradação automática
+    setInterval(() => {
+        stats.fome = Math.max(stats.fome - 2, 0);
+        stats.limpo = Math.max(stats.limpo - 1, 0);
+        stats.sono = Math.max(stats.sono - 1.5, 0);
+        updateUI();
+    }, 3000);
+
+</script>
+</body>
+</html>
